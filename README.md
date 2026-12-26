@@ -121,8 +121,10 @@ repo must be public, because the app reads `releases/latest` without auth. Setti
 (mobile `fetchLatestApp`, `web` branch) compares that tag with the running version, and its
 "Update" button opens the release page.
 
-**CI does it** (`.github/workflows/build.yml`). After mobile's version bump lands on its `main`,
-push the matching tag:
+**CI can do it, but it's switched off** (`.github/workflows/build.yml`), so build by hand (below)
+until then. To turn it on: put `dwcx-patterns` (mobile's `gen-geometry` reads its G-code) on GitHub
+and check it out in the `release` job, add the `MAC_CERT_*` secrets, and set the repo variable
+`CI_RELEASE` to `true`. Then, after mobile's version bump lands on its `main`, push the matching tag:
 
 ```sh
 git tag v1.3.0 && git push origin v1.3.0
@@ -140,7 +142,7 @@ workflow then replaces that release's installers and keeps its notes. It needs t
 | `APPLE_API_KEY_P8` | The contents of the App Store Connect key `AuthKey_<id>.p8` |
 | `APPLE_API_KEY_ID`, `APPLE_API_ISSUER` | That key's ID and issuer ID |
 
-**By hand**, from a Mac with the cert in its keychain:
+**By hand**, from a Mac with the cert in its keychain and `dwcx-patterns` beside the other repos:
 
 ```sh
 APPLE_API_KEY=~/.appstoreconnect/private_keys/AuthKey_<id>.p8 APPLE_API_KEY_ID=<id> \

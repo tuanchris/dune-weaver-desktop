@@ -1,6 +1,6 @@
 # Pushes and PRs: type-check and bundle against dune-weaver-mobile's main
 # (plus dune-weaver's patterns, which mobile's bundled library is generated from).
-# Tag v<mobile version> (e.g. v1.3.0): build a signed, notarized Mac DMG and a
+# Tag v<mobile version> (e.g. v1.3.0), once CI_RELEASE is on: build a signed, notarized Mac DMG and a
 # Windows installer, then publish them as the GitHub Release the app's update
 # check reads.
 name: Build
@@ -29,6 +29,9 @@ jobs:
           node-version-file: dune-weaver-desktop/.nvmrc
           cache: npm
           cache-dependency-path: '*/package-lock.json'
+      # The rectangular tables' G-code (dwcx-patterns) isn't on GitHub. Types and
+      # bundling don't need it, so generate the library without any.
+      - run: mkdir -p dwcx-patterns/patterns
       - run: npm run gen-geometry
         working-directory: dune-weaver-mobile
       # tsc resolves the mobile source's imports from mobile's own node_modules.
@@ -37,8 +40,11 @@ jobs:
       - run: npm ci && npx tsc --noEmit && npm run web
         working-directory: dune-weaver-desktop
 
+  # Off until the repo variable CI_RELEASE is 'true' (README, Release): releases are
+  # built by hand. It needs dwcx-patterns checked out beside the other repos (an empty
+  # one would ship an app without the rectangular tables' patterns) and the MAC_CERT_* secrets.
   release:
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' && vars.CI_RELEASE == 'true'
     runs-on: macos-latest
     permissions:
       contents: write
