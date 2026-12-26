@@ -1,0 +1,6 @@
+/* The 49 px tab bar leaves its labels 10 px, and a label may shrink below its line
+   height, which clips it: Windows' Segoe UI needs 13 px. Let it use the tab's bottom
+   padding instead. */
+[role='tablist'] [role='tab'] > [dir='auto'] {
+  flex-shrink: 0;
+}
